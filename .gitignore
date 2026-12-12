@@ -1,0 +1,38 @@
+﻿# Secrets and credentials
+.env
+.env.*
+!.env.example
+secrets.yaml
+secrets.yml
+!secrets.example.yaml
+*.pem
+*.key
+*.pfx
+*kubeconfig*
+credentials.json
+
+# Node.js
+node_modules/
+dist/
+coverage/
+npm-debug.log*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Rust
+target/
+
+# Build and temporary files
+*.exe
+*.log
+*.tmp
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
