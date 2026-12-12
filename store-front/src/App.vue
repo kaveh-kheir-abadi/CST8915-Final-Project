@@ -1,5 +1,8 @@
 <template>
   <TopNav :cartItemCount="cartItemCount"/>
+  <div v-if="notification" class="cart-toast" role="status">
+  {{ notification }}
+  </div>
   <router-view
     :products="products"
     :cartItems="cartItems"
@@ -21,6 +24,8 @@ export default {
     return {
       cartItems: [],
       products: [],
+      notification: '',
+      notificationTimer: null,
     }
   },
   computed: {
@@ -47,19 +52,34 @@ export default {
         })
     },
     addToCart({ productId, quantity }) {
-      // check if the product is already in the cart
+      quantity = Number(quantity)
+
+      const product = this.products.find(
+        product => product.id == productId
+      )
+
+      if (!product || !Number.isInteger(quantity) || quantity < 1) {
+        return
+      }
+
       const existingCartItem = this.cartItems.find(
         item => item.product.id == productId
       )
+
       if (existingCartItem) {
-        // if it is, increment the quantity
         existingCartItem.quantity += quantity
       } else {
-        // if not, find the product, and add it with quantity to the cart
-        const product = this.products.find(product => product.id == productId)
         this.cartItems.push({ product, quantity })
       }
-    },
+
+      this.notification = `${product.name} × ${quantity} added to cart!`
+
+      clearTimeout(this.notificationTimer)
+
+      this.notificationTimer = setTimeout(() => {
+        this.notification = ''
+      }, 3000)
+  },
     removeFromCart(index) {
       this.cartItems.splice(index, 1)
     },
@@ -109,7 +129,7 @@ export default {
 
 <style>
 body {
-  background-image: url('@/assets/algonquin.jpg');
+  background-color: #F2F5FA;
   background-size: cover;
   background-position: center;
   background-attachment: fixed; /* Keeps the background in place when scrolling */
@@ -131,7 +151,7 @@ footer {
   bottom: 0;
   left: 0;
   right: 0;
-  background-color: #0a5620;
+  background-color: #0046BE;
   color: #fff;
   padding: 1rem;
   margin: 0;
@@ -161,7 +181,7 @@ a {
 
 button {
   padding: 10px;
-  background-color: #005f8b;
+  background-color: #0046BE;
   color: #fff;
   border: none;
   border-radius: 5px;
@@ -216,7 +236,7 @@ button {
 }
 
 .product-controls button:hover {
-  background-color: #005f8b;
+  background-color: #0046BE;
 }
 
 .product-price {
@@ -269,7 +289,7 @@ button {
 .checkout-button {
   margin-top: 20px;
   padding: 10px 20px;
-  background-color: #007acc;
+  background-color: #0046BE;
   color: #fff;
   border: none;
   border-radius: 5px;
@@ -277,6 +297,21 @@ button {
 }
 
 .checkout-button:hover {
-  background-color: #005f8b;
+  background-color: #0046BE;
+}
+
+.cart-toast {
+  position: fixed;
+  top: 90px;
+  right: 20px;
+  max-width: calc(100vw - 80px);
+  background-color: #ffffff;
+  color: #166534;
+  border-left: 5px solid #16a34a;
+  padding: 16px 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  font-weight: bold;
+  z-index: 9999;
 }
 </style>

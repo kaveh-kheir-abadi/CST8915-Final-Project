@@ -1,0 +1,5 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" rx="15" fill="#F2F5FA"/>
+  <text x="200" y="155" font-size="100" text-anchor="middle">🖱️</text>
+  <text x="200" y="235" font-family="Arial" font-size="20" font-weight="bold" text-anchor="middle" fill="#0046BE">Logitech Mouse</text>
+</svg>

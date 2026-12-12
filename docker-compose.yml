@@ -1,0 +1,100 @@
+﻿services:
+
+  rabbitmq:
+    image: rabbitmq:3.11.17-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: username
+      RABBITMQ_DEFAULT_PASS: password
+    ports:
+      - "127.0.0.1:15672:15672"
+    command: >
+      sh -c "rabbitmq-plugins enable --offline rabbitmq_amqp1_0 &&
+      rabbitmq-server"
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  mongodb:
+    image: mongo:8.0.38
+    volumes:
+      - mongodb-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  product-service:
+    build: ./product-service
+    image: bestbuy-product-service:local
+    ports:
+      - "127.0.0.1:3002:3002"
+    healthcheck:
+      test: ["CMD", "wget", "-O", "/dev/null", "-q", "http://localhost:3002/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  order-service:
+    build: ./order-service
+    image: bestbuy-order-service:local
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      ORDER_QUEUE_HOSTNAME: rabbitmq
+      ORDER_QUEUE_PORT: "5672"
+      ORDER_QUEUE_USERNAME: username
+      ORDER_QUEUE_PASSWORD: password
+      ORDER_QUEUE_NAME: orders
+      ORDER_QUEUE_RECONNECT_LIMIT: "3"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  makeline-service:
+    build: ./makeline-service
+    image: bestbuy-makeline-service:local
+    ports:
+      - "127.0.0.1:3001:3001"
+    environment:
+      ORDER_QUEUE_URI: amqp://rabbitmq:5672
+      ORDER_QUEUE_USERNAME: username
+      ORDER_QUEUE_PASSWORD: password
+      ORDER_QUEUE_NAME: orders
+      ORDER_DB_URI: mongodb://mongodb:27017
+      ORDER_DB_NAME: orderdb
+      ORDER_DB_COLLECTION_NAME: orders
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+
+  store-front:
+    build: ./store-front
+    image: bestbuy-store-front:local
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      product-service:
+        condition: service_healthy
+      order-service:
+        condition: service_started
+
+  store-admin:
+    build: ./store-admin
+    image: bestbuy-store-admin:local
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      product-service:
+        condition: service_healthy
+      order-service:
+        condition: service_started
+      makeline-service:
+        condition: service_started
+
+volumes:
+  mongodb-data:

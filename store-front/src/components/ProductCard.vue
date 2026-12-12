@@ -7,7 +7,7 @@
       <p>{{ product.description }}</p>
       <div class="product-details">
         <div class="product-price">
-          <p class="price">{{ product.price }}</p>
+          <p class="price">${{ Number(product.price).toFixed(2) }} CAD</p>
         </div>
         <div class="product-controls">
           <input type="number" v-model="quantity" min="1" class="quantity-input" />

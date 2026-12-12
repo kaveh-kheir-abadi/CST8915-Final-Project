@@ -14,12 +14,16 @@
         <tr v-for="item in cartItems" :key="item.product.id">
           <td>{{ item.product.name }}</td>
           <td>{{ item.quantity }}</td>
-          <td>{{ item.product.price }}</td>
-          <td>{{ getItemTotal(item) }}</td>
+          <td>${{ Number(item.product.price).toFixed(2) }}</td>
+          <td>${{ getItemTotal(item) }}</td>
           <td><button @click="removeFromCart(item)">Remove</button></td>
         </tr>
       </tbody>
     </table>
+    <div class="cart-summary">
+      <p>Total Items: {{ totalItems }}</p>
+      <h2>Grand Total: ${{ grandTotal }} CAD</h2>
+    </div>
     <button class="checkout-button" @click="submitOrder">Checkout</button>
   </div>
   <div class="shopping-cart" v-else>
@@ -35,6 +39,16 @@ export default {
     hasCartItems() {
       return this.cartItems.length > 0
     },
+    totalItems() {
+      return this.cartItems.reduce(
+        (total, item) => total + Number(item.quantity), 0
+      )
+    },
+    grandTotal() {
+      return this.cartItems.reduce(
+        (total, item) => total + item.quantity * item.product.price, 0
+      ).toFixed(2)
+    }
   },
   methods: {
     getItemTotal(item) {
@@ -55,3 +69,19 @@ export default {
   }
 }
 </script>
+<style scoped>
+.cart-summary {
+  align-self: flex-end;
+  text-align: right;
+  padding: 20px;
+  margin: 20px;
+  background-color: #F2F5FA;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.cart-summary h2 {
+  color: #0046BE;
+  margin: 10px 0;
+}
+</style>
