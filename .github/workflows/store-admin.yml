@@ -1,0 +1,63 @@
+﻿name: Store Admin CI/CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'store-admin/**'
+      - '.github/workflows/store-admin.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-admin-deployment
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build Docker image
+        run: |
+          docker build -t kavehkhe/bestbuy-store-admin:${{ github.sha }} ./store-admin
+
+      - name: Verify Docker image
+        run: docker image inspect kavehkhe/bestbuy-store-admin:${{ github.sha }} > /dev/null
+
+      - name: Push Docker image
+        run: |
+          docker push kavehkhe/bestbuy-store-admin:${{ github.sha }}
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Configure Kubernetes credentials
+        env:
+          KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
+        run: |
+          mkdir -p "$HOME/.kube"
+          chmod 700 "$HOME/.kube"
+          echo "$KUBE_CONFIG_DATA" | base64 --decode > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+      - name: Deploy to AKS
+        run: |
+          kubectl set image deployment/store-admin store-admin=kavehkhe/bestbuy-store-admin:${{ github.sha }} -n default
+          kubectl rollout status deployment/store-admin -n default --timeout=180s
+
+      - name: Cleanup credentials
+        if: always()
+        run: rm -f "$HOME/.kube/config"
+
