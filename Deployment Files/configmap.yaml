@@ -1,0 +1,15 @@
+﻿apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bestbuy-config
+  namespace: default
+data:
+  USE_WORKLOAD_IDENTITY_AUTH: "true"
+  AZURE_SERVICEBUS_FULLYQUALIFIEDNAMESPACE: "cst8915-bestbuy-sb-kaveh.servicebus.windows.net"
+  ORDER_QUEUE_NAME: "orders"
+  ORDER_DB_API: "cosmosdbsql"
+  AZURE_COSMOS_RESOURCEENDPOINT: "https://cst8915-bestbuy-cosmos-kaveh.documents.azure.com:443/"
+  ORDER_DB_NAME: "orderdb"
+  ORDER_DB_CONTAINER_NAME: "orders"
+  ORDER_DB_PARTITION_KEY: "storeId"
+  ORDER_DB_PARTITION_VALUE: "bestbuy"
