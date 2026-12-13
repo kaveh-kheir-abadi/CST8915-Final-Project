@@ -63,8 +63,8 @@ func getOrdersFromQueue() ([]Order, error) {
 
 		messages, err := receiver.ReceiveMessages(receiveCtx, 10, nil)
 		if err != nil && !errors.Is(err, context.DeadlineExceeded) {
-    		log.Printf("failed to receive messages: %v", err)
-    		return nil, err
+			log.Printf("failed to receive messages: %v", err)
+			return nil, err
 		}
 
 		for _, message := range messages {

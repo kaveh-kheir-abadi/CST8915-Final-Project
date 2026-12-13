@@ -13,3 +13,5 @@ data:
   ORDER_DB_CONTAINER_NAME: "orders"
   ORDER_DB_PARTITION_KEY: "storeId"
   ORDER_DB_PARTITION_VALUE: "bestbuy"
+  AZURE_EVENTHUB_NAMESPACE: "cst8915-bestbuy-eh-kaveh.servicebus.windows.net"
+  AZURE_EVENTHUB_NAME: "sales-events"

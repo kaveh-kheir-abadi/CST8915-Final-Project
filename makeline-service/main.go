@@ -154,11 +154,30 @@ func updateOrder(c *gin.Context) {
 		Status:     order.Status,
 	}
 
+	previousOrder, err := client.repo.GetOrder(sanitizedOrderId)
+	if err != nil {
+		log.Printf("Failed to retrieve order: %v", err)
+		c.AbortWithStatus(http.StatusInternalServerError)
+		return
+	}
+
+	if previousOrder.OrderID == "" {
+		c.AbortWithStatus(http.StatusNotFound)
+		return
+	}
+
 	err = client.repo.UpdateOrder(sanitizedOrder)
 	if err != nil {
 		log.Printf("Failed to update order status: %s", err)
 		c.AbortWithStatus(http.StatusInternalServerError)
 		return
+	}
+
+	// Publish sales events only when an order becomes completed.
+	if previousOrder.Status != Complete && sanitizedOrder.Status == Complete {
+		if err := publishSalesEvents(previousOrder); err != nil {
+			log.Printf("Failed to publish sales events: %v", err)
+		}
 	}
 
 	c.SetAccepted("202")
