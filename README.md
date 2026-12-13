@@ -569,5 +569,9 @@ verified the analytics results, and reviewed the implementation.
 
 ## 16. Video Demonstration
 
-YouTube demonstration link will be added after recording.
+The following video demonstrates the application architecture,
+Azure deployment, CI/CD pipelines, complete order workflow,
+real-time business analytics, and cloud cost estimation.
+
+[Watch the Final Project Demonstration on YouTube](https://youtu.be/27cKYxtZ9m8)
 
